@@ -90,10 +90,6 @@ dialog p{margin:0 0 16px;color:var(--muted)}
           <option value="">Selecione a unidade…</option>
         </select>
       </div>
-      <div>
-        <label for="solicitante">Nome de quem está pedindo</label>
-        <input type="text" id="solicitante" autocomplete="name" placeholder="Opcional">
-      </div>
     </div>
 
     <h2>Itens disponíveis</h2>
@@ -565,7 +561,7 @@ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.q) st = Object
 const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
 
 $('unidade').innerHTML += UNIDADES.map(u => `<option>${esc(u)}</option>`).join('');
-$('unidade').value = st.unidade; $('solicitante').value = st.nome;
+$('unidade').value = st.unidade;
 
 const stepper = (c, q) => `<div class="step" data-c="${c}">
   <button type="button" class="menos" aria-label="Diminuir">−</button>
@@ -621,7 +617,6 @@ for (const el of [$('lista'), $('itens')]) {
 $('lista').addEventListener('input', digita);
 $('busca').addEventListener('input', lista);
 $('unidade').addEventListener('change', e => { st.unidade = e.target.value; $('msg').textContent = ''; salvar(); });
-$('solicitante').addEventListener('input', e => { st.nome = e.target.value; salvar(); });
 $('ver').addEventListener('click', () => $('pedido').scrollIntoView());
 
 function hoje() {
@@ -663,13 +658,11 @@ function montarPDF() {
   };
   campo('Data do pedido:', dt.br, M, y);
   campo('Unidade solicitante:', st.unidade, M, y + 6.5);
-  campo('Solicitante:', st.nome.trim() || '', M, y + 13);
-  if (!st.nome.trim()) { doc.setDrawColor(150); doc.setLineWidth(0.2); doc.line(M + 24, y + 13.6, M + 110, y + 13.6); }
 
   // Tabela
   const corpo = st.ordem.map((c, i) => [String(i + 1), c, porCod[c].d, String(st.q[c]), '']);
   doc.autoTable({
-    startY: y + 19,
+    startY: y + 12.5,
     margin: {left: M, right: M, bottom: 18},
     head: [['Nº', 'Código', 'Descrição', 'Qtd. pedida', 'Qtd. enviada']],
     body: corpo,
@@ -694,14 +687,10 @@ function montarPDF() {
   doc.text(`Total de itens: ${corpo.length}`, M, ys - 5);
   const colW = (W - 2*M - 16) / 2, ly = ys + 22;
   doc.setDrawColor(60); doc.setLineWidth(0.3);
-  [['Assinatura de quem pediu', st.nome.trim()], ['Assinatura de quem enviou', '']].forEach(([rot, nome], k) => {
+  ['Assinatura de quem pediu', 'Assinatura de quem enviou'].forEach((rot, k) => {
     const x = M + k * (colW + 16);
     doc.line(x, ly, x + colW, ly);
     doc.setFont('helvetica','bold'); doc.text(rot, x + colW/2, ly + 5, {align:'center'});
-    doc.setFont('helvetica','normal'); doc.setFontSize(9);
-    doc.text(nome ? nome : 'Nome:', x + colW/2, ly + 10, {align:'center'});
-    doc.text('Data: ____/____/______', x + colW/2, ly + 15, {align:'center'});
-    doc.setFontSize(10);
   });
 
   // Rodapé
