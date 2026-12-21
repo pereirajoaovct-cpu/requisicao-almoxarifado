@@ -689,7 +689,6 @@ function montarPDF() {
   const H = 297;
   if (ys + 40 > H - 18) { doc.addPage(); ys = 30; }
   doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(20);
-  doc.text(`Total de itens: ${corpo.length}`, M, ys - 5);
   const colW = (W - 2*M - 16) / 2, ly = ys + 22;
   doc.setDrawColor(60); doc.setLineWidth(0.3);
   ['Assinatura de quem pediu', 'Assinatura de quem enviou'].forEach((rot, k) => {
