@@ -7,7 +7,7 @@ Site para os gestores de unidade da Fundação Rio das Ostras de Cultura pedirem
 2. Busque os itens pelo código ou pela descrição e escolha as quantidades.
 3. Toque em **Finalizar e gerar PDF**.
 
-O PDF traz a data, a unidade, o código, a descrição e a quantidade pedida, uma coluna em branco para a quantidade enviada, um espaço para o número da requisição e as linhas de assinatura de quem pediu e de quem enviou.
+O PDF traz a data, a unidade solicitante, o código, a descrição, a unidade de medida (unidade, peça, resma, litro, galão ou quilo) e a quantidade pedida, uma coluna em branco para a quantidade enviada, um espaço para o número da requisição e as linhas de assinatura de quem pediu e de quem enviou.
 
 O site mostra só o código e a descrição de cada item. O saldo não aparece.
 
