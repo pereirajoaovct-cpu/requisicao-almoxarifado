@@ -9,6 +9,6 @@ Site para os gestores de unidade da Fundação Rio das Ostras de Cultura pedirem
 
 O PDF traz a data, a unidade solicitante, o código, a descrição, a unidade de medida (unidade, peça, resma, litro, galão ou quilo) e a quantidade pedida, uma coluna em branco para a quantidade enviada, um espaço para o número da requisição e as linhas de assinatura de quem pediu e de quem enviou.
 
-O site lista só os materiais de limpeza e de escritório/papelaria do Almoxarifado Sede, com o código e a descrição de cada um. O saldo não aparece.
+O site lista os materiais de limpeza, escritório/papelaria e copa do Almoxarifado Sede, com o código e a descrição de cada um. O saldo não aparece.
 
 Tudo fica no arquivo `index.html`: a lista de itens, o logo e a biblioteca que gera o PDF (jsPDF).
