@@ -1,0 +1,43 @@
+# Gera o instalador do Painel do Almoxarifado no Windows e publica na página de Releases.
+# Roda sozinho quando o código do painel muda; também pode ser rodado à mão (Actions > Run workflow).
+name: Instalador do Painel
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'painel/app/**'
+      - '.github/workflows/painel.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instala as dependências
+        working-directory: painel/app
+        run: npm ci
+
+      - name: Gera o instalador
+        working-directory: painel/app
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Publica na página de Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./painel/app/package.json').version")
+          gh release delete "painel-v$V" --yes --cleanup-tag || true
+          gh release create "painel-v$V" "painel/app/dist/Instalar-Painel-do-Almoxarifado.exe" \
+            --title "Painel do Almoxarifado $V" \
+            --notes "Instalador do Painel do Almoxarifado para Windows. Baixe o arquivo Instalar-Painel-do-Almoxarifado.exe abaixo. Passo a passo: painel/COMO-INSTALAR.md"
