@@ -111,7 +111,7 @@ dialog p{margin:0 0 16px;color:var(--muted)}
     <button class="btn" id="gerar">Finalizar e enviar pedido</button>
     <button class="btn limpa" id="limpar">Limpar tudo</button>
     <p class="msg" id="msg" role="status"></p>
-    <p class="nota">Ao finalizar, o pedido vai direto para o almoxarifado e o PDF da requisição é salvo no seu aparelho.</p>
+    <p class="nota">Ao finalizar, o pedido vai direto para o almoxarifado.</p>
   </section>
 </main>
 
@@ -124,7 +124,6 @@ dialog p{margin:0 0 16px;color:var(--muted)}
   <h3 id="oktit">PDF gerado</h3>
   <p id="oktx">A requisição foi salva no seu aparelho.</p>
   <button class="btn" id="reenviar" hidden>Enviar de novo</button>
-  <button class="btn sec" id="baixar">Baixar o PDF de novo</button>
   <button class="btn sec" id="novo">Começar novo pedido</button>
   <button class="btn sec" id="fechar">Fechar</button>
 </dialog>
@@ -762,9 +761,9 @@ function avisoEnvio(estado) {
   const n = envio.itens.length, qt = `${n} ${n === 1 ? 'item' : 'itens'}`;
   $('reenviar').hidden = estado !== 'falhou';
   $('reenviar').disabled = false;
-  if (estado === 'enviando') { $('oktit').textContent = 'Enviando pedido…'; $('oktx').textContent = 'Aguarde um instante. O PDF também está sendo salvo no seu aparelho.'; }
-  if (estado === 'ok') { $('oktit').textContent = 'Pedido enviado'; $('oktx').textContent = `O almoxarifado recebeu o pedido da unidade ${envio.unidade} com ${qt}. O PDF também foi salvo no seu aparelho.`; }
-  if (estado === 'falhou') { $('oktit').textContent = 'Pedido não enviado'; $('oktx').textContent = 'Não foi possível enviar ao almoxarifado. Verifique a internet e toque em "Enviar de novo". O PDF foi salvo no seu aparelho.'; }
+  if (estado === 'enviando') { $('oktit').textContent = 'Enviando pedido…'; $('oktx').textContent = 'Aguarde um instante.'; }
+  if (estado === 'ok') { $('oktit').textContent = 'Pedido enviado'; $('oktx').textContent = `O almoxarifado recebeu o pedido da unidade ${envio.unidade} com ${qt}.`; }
+  if (estado === 'falhou') { $('oktit').textContent = 'Pedido não enviado'; $('oktx').textContent = 'Não foi possível enviar ao almoxarifado. Verifique a internet e toque em "Enviar de novo".'; }
   if (estado === 'semapi') { $('oktit').textContent = 'PDF gerado'; $('oktx').textContent = `O arquivo foi gerado com ${qt}. Imprima ou envie ao almoxarifado.`; }
 }
 async function tentarEnvio() {
@@ -778,17 +777,16 @@ $('gerar').addEventListener('click', async () => {
   try {
     if (!st.uid) { st.uid = novoUid(); salvar(); }
     envio = {uid: st.uid, data: hoje().br, unidade: st.unidade, itens: itensPedido()};
-    ultimo = montarPDF();
     const temApi = /^https:/.test(API);
     avisoEnvio(temApi ? 'enviando' : 'semapi');
     $('ok').showModal();
-    const envioP = temApi ? tentarEnvio() : null;
-    await baixar(ultimo);
-    await envioP;
+    // Com a planilha ligada, o pedido só é enviado (o PDF sai pelo Painel do almoxarifado).
+    // Sem a planilha, o site volta a baixar o PDF.
+    if (temApi) await tentarEnvio();
+    else { ultimo = montarPDF(); await baixar(ultimo); }
   } catch(e) { $('msg').textContent = 'Não foi possível finalizar: ' + e.message; }
 });
 $('reenviar').addEventListener('click', () => { $('reenviar').disabled = true; tentarEnvio(); });
-$('baixar').addEventListener('click', () => ultimo && baixar(ultimo));
 $('fechar').addEventListener('click', () => $('ok').close());
 function novo() { st.q = {}; st.ordem = []; delete st.uid; $('busca').value = ''; lista(); pedido(); }
 $('novo').addEventListener('click', () => { $('ok').close(); novo(); });
