@@ -1,0 +1,49 @@
+{
+  "name": "painel-almoxarifado",
+  "productName": "Painel do Almoxarifado",
+  "version": "1.0.0",
+  "description": "Recebe as requisições de materiais das unidades, avisa quando chega uma nova, imprime e marca entregas.",
+  "main": "main.js",
+  "author": "Almoxarifado Sede",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64",
+    "dist-linux": "node construir-windows.js"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "br.froc.painel-almoxarifado",
+    "productName": "Painel do Almoxarifado",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Painel do Almoxarifado",
+      "artifactName": "Instalar-Painel-do-Almoxarifado.exe",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "runAfterFinish": true
+    },
+    "publish": null
+  }
+}

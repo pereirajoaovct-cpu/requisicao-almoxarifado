@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' data: blob:">
+<title>Painel do Almoxarifado</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div class="marca">
+    <img id="logo" alt="">
+    <div>
+      <h1>Painel do almoxarifado</h1>
+      <p>Requisições de materiais das unidades</p>
+    </div>
+  </div>
+  <div class="acoes-topo">
+    <span id="situacao" class="situacao"></span>
+    <button id="btAtualizar" class="bt claro">Atualizar</button>
+    <button id="btConfig" class="bt claro">Configurações</button>
+  </div>
+</header>
+<div class="faixa"></div>
+
+<main id="painel">
+  <aside id="unidades" aria-label="Unidades"></aside>
+
+  <section id="colLista">
+    <div class="filtros" role="tablist">
+      <button data-f="pendentes" class="on">Pendentes</button>
+      <button data-f="entregues">Entregues</button>
+      <button data-f="todas">Todas</button>
+    </div>
+    <p id="tituloLista" class="titulo-lista"></p>
+    <ul id="lista"></ul>
+  </section>
+
+  <section id="detalhe"></section>
+</main>
+
+<div id="inicio" class="inicio" hidden>
+  <div class="cartao">
+    <img id="logoInicio" alt="">
+    <h2>Ligar o painel à planilha</h2>
+    <p>Cole aqui o endereço do App da Web que você publicou no Apps Script da planilha de requisições. Ele começa com <b>https://script.google.com/macros/s/</b> e termina com <b>/exec</b>.</p>
+    <label for="url">Endereço do App da Web</label>
+    <input id="url" type="text" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+    <button id="btConectar" class="bt">Conectar</button>
+    <p id="erroInicio" class="erro" role="status"></p>
+  </div>
+</div>
+
+<dialog id="dlgConfig">
+  <h3>Configurações</h3>
+  <p class="rot">Planilha conectada</p>
+  <p id="cfgUrl" class="url"></p>
+  <label class="check"><input type="checkbox" id="cfgInicio"> Abrir junto com o Windows (o painel fica na bandeja, ao lado do relógio)</label>
+  <button id="btDesligar" class="bt perigo">Desligar desta planilha</button>
+  <button id="btFecharCfg" class="bt claro">Fechar</button>
+</dialog>
+
+<div id="aviso" class="aviso" role="status" hidden></div>
+
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="logo.js"></script>
+<script src="pdf-requisicao.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

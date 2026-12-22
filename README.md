@@ -12,3 +12,8 @@ O PDF traz a data, a unidade solicitante, o código, a descrição, a unidade de
 O site lista os materiais do Almoxarifado Sede liberados para pedido (limpeza, escritório/papelaria, copa e pneus), com o código e a descrição de cada um. O saldo não aparece.
 
 Tudo fica no arquivo `index.html`: a lista de itens, o logo e a biblioteca que gera o PDF (jsPDF).
+
+## Outras pastas
+
+- `painel/`: o **Painel do Almoxarifado**, aplicativo para Windows que recebe as requisições, avisa quando chega uma nova, imprime e marca entregas. Ele vem com o serviço da planilha do Google (`painel/apps-script/Code.gs`). Veja como instalar em `painel/COMO-INSTALAR.md`.
+- `fonte-site/`: o modelo e a lista de itens do site. Para gerar o `index.html`, rode `python3 fonte-site/construir.py`.

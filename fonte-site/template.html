@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Requisição de materiais</title>
+<meta name="claude:search" content="Formulário de requisição de materiais do almoxarifado: o gestor escolhe a unidade, busca itens por código ou descrição, informa as quantidades e gera um PDF de requisição com campos de assinatura. Lista de itens com busca, carrinho de pedido e botão para gerar PDF.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--card:#fff;--ink:#14204f;--muted:#5b6487;--line:#dde2ef;--navy:#1d2c7c;--navy2:#2a3d9e;--orange:#f05a28;--cyan:#21b5e6;--green:#3db54a;--soft:#e9edf9}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+header{background:var(--navy);color:#fff}
+.top{max-width:1240px;margin:auto;padding:18px 16px 22px;display:flex;gap:18px;align-items:center}
+.logo{background:#fff;border-radius:16px;padding:8px;flex:none;width:84px;height:100px;display:grid;place-items:center}
+.logo img{max-width:100%;max-height:100%}
+h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:900}
+.sub{margin:6px 0 0;opacity:.85;font-size:16px}
+.stripe{height:6px;background:linear-gradient(90deg,var(--cyan) 0 25%,var(--orange) 25% 50%,var(--green) 50% 75%,#f6b81a 75%)}
+main{max-width:1240px;margin:auto;padding:20px 16px 120px;display:grid;gap:20px}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}#pedido{position:sticky;top:16px}}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+h2{margin:0 0 12px;font-size:21px;font-weight:800;line-height:1.2}
+.dados{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:18px}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+select,input[type=text],input[type=search]{width:100%;height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;font-size:16px}
+select:focus,input:focus,button:focus-visible{outline:3px solid var(--cyan);outline-offset:1px;border-color:var(--navy2)}
+.req{color:var(--orange)}
+.busca{position:relative;margin-bottom:6px}
+.busca input{padding-left:44px}
+.busca svg{position:absolute;left:14px;top:14px;width:20px;height:20px;color:var(--muted)}
+.conta{color:var(--muted);font-size:14px;margin:6px 2px 10px}
+#lista{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#lista li{display:flex;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+#lista li.on{background:var(--soft)}
+.cod{flex:none;font-weight:800;font-size:13px;background:var(--soft);color:var(--navy);border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
+li.on .cod{background:var(--navy);color:#fff}
+.desc{flex:1;font-size:15px;line-height:1.35}
+.step{flex:none;display:flex;align-items:center;gap:4px}
+.step button{width:40px;height:40px;border-radius:12px;border:0;background:var(--soft);color:var(--navy);font-size:22px;font-weight:800;cursor:pointer;line-height:1}
+.step button.mais{background:var(--navy);color:#fff}
+.step input{width:56px;height:40px;text-align:center;border:1.5px solid var(--line);border-radius:10px;font-size:16px;font-weight:800;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.vazio{color:var(--muted);padding:18px 4px}
+#itens{list-style:none;margin:0 0 14px;padding:0}
+#itens li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+#itens .desc{font-size:14px}
+.un{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;color:var(--orange);background:#fdebe4;border-radius:6px;padding:1px 7px;vertical-align:1px;white-space:nowrap}
+#itens .desc{grid-column:1/-1}
+#itens .acoes{grid-row:2;grid-column:2;display:flex;gap:6px;align-items:center}
+#itens .rm{grid-row:2;grid-column:1;justify-self:start}
+@media(max-width:600px){#lista li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:start}#lista .step{grid-column:1/-1;justify-self:end}}
+.rm{border:0;background:none;color:var(--orange);font-weight:800;font-size:14px;cursor:pointer;padding:8px 4px;min-height:40px}
+.btn{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;min-height:52px;border:0;border-radius:14px;background:var(--orange);color:#fff;font-weight:900;font-size:17px;cursor:pointer}
+.btn:disabled{background:#c9cdda;cursor:not-allowed}
+.btn.sec{background:var(--soft);color:var(--navy);margin-top:10px;font-size:16px}
+.btn.limpa{background:#fff;color:var(--orange);border:2px solid var(--orange);margin-top:10px;font-size:16px}
+.btn.limpa.conf{background:#b3261e;border-color:#b3261e;color:#fff}
+.msg{min-height:22px;color:var(--orange);font-weight:700;font-size:14px;margin:8px 0 0}
+.nota{color:var(--muted);font-size:13px;margin:10px 0 0}
+.barra{position:fixed;left:0;right:0;bottom:0;background:var(--navy);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 -4px 18px rgba(20,32,79,.25)}
+.barra b{font-size:17px}
+.barra button{min-height:46px;border:0;border-radius:12px;background:var(--orange);color:#fff;font-weight:900;padding:0 18px;cursor:pointer}
+@media(min-width:960px){.barra{display:none}main{padding-bottom:40px}}
+dialog{border:0;border-radius:20px;padding:24px;max-width:420px;width:calc(100% - 32px);color:var(--ink)}
+dialog::backdrop{background:rgba(20,32,79,.55)}
+dialog h3{margin:0 0 8px;font-size:22px}
+dialog p{margin:0 0 16px;color:var(--muted)}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo"><img src="__LOGO__" alt="Fundação Rio das Ostras de Cultura"></div>
+    <div>
+      <h1>Requisição de materiais</h1>
+      <p class="sub">Almoxarifado Sede · Fundação Rio das Ostras de Cultura</p>
+    </div>
+  </div>
+  <div class="stripe"></div>
+</header>
+
+<main>
+  <section class="card" id="catalogo">
+    <div class="dados">
+      <div>
+        <label for="unidade">Unidade solicitante <span class="req">*</span></label>
+        <select id="unidade">
+          <option value="">Selecione a unidade…</option>
+        </select>
+      </div>
+    </div>
+
+    <h2>Itens disponíveis</h2>
+    <div class="busca">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input type="search" id="busca" placeholder="Buscar por código ou descrição" autocomplete="off">
+    </div>
+    <p class="conta" id="conta"></p>
+    <ul id="lista"></ul>
+  </section>
+
+  <section class="card" id="pedido">
+    <h2>Seu pedido</h2>
+    <ul id="itens"></ul>
+    <button class="btn" id="gerar">Finalizar e enviar pedido</button>
+    <button class="btn limpa" id="limpar">Limpar tudo</button>
+    <p class="msg" id="msg" role="status"></p>
+    <p class="nota">Ao finalizar, o pedido vai direto para o almoxarifado e o PDF da requisição é salvo no seu aparelho.</p>
+  </section>
+</main>
+
+<div class="barra" id="barra">
+  <span><b id="bqt">0</b> <span id="btx">itens no pedido</span></span>
+  <button id="ver">Revisar pedido</button>
+</div>
+
+<dialog id="ok">
+  <h3 id="oktit">PDF gerado</h3>
+  <p id="oktx">A requisição foi salva no seu aparelho.</p>
+  <button class="btn" id="reenviar" hidden>Enviar de novo</button>
+  <button class="btn sec" id="baixar">Baixar o PDF de novo</button>
+  <button class="btn sec" id="novo">Começar novo pedido</button>
+  <button class="btn sec" id="fechar">Fechar</button>
+</dialog>
+
+<script>__JSPDF__</script>
+<script>__AUTOTABLE__</script>
+<script>__PDFREQ__</script>
+<script>
+{
+const ITENS = __ITEMS__;
+const UNIDADES = [
+  "FUNDAÇÃO RIO DAS OSTRAS DE CULTURA",
+  "CASA DA CULTURA",
+  "CENTRO DE FORMAÇÃO ARTÍSTICA (ONDA)",
+  "TEATRO",
+  "BIBLIOTECA",
+  "ESCOLA DE ARTES E OFÍCIO",
+  "CENTRO FERROVIÁRIO ROCHA LEÃO",
+  "SEDE",
+  "QUIOSQUE DO ARTESÃO",
+  "CASA DO JAZZ"
+];
+const LOGO = document.querySelector('.logo img').src;
+// Endereço do serviço que recebe as requisições (planilha do almoxarifado).
+const API = '__API__';
+const KEY = 'froc-requisicao-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const porCod = Object.fromEntries(ITENS.map(i => [i.c, i]));
+const UNID = {UN:'Unidade', PC:'Peça', RM:'Resma', LT:'Litro', GL:'Galão', KG:'Quilo'};
+const un = i => UNID[i.u] || i.u || '';
+ITENS.forEach(i => i.n = norm(i.c + ' ' + i.d + ' ' + un(i)));
+
+let st = {unidade:'', nome:'', q:{}, ordem:[]};
+// O rascunho fica só nesta aba (sessionStorage): some quando a aba é fechada,
+// para o próximo gestor no mesmo computador não ver o pedido de outro.
+try { localStorage.removeItem(KEY); } catch(e) {}
+try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s && s.q) st = Object.assign(st, s); } catch(e) {}
+st.ordem = (st.ordem || []).filter(c => porCod[c]); for (const c in st.q) if (!porCod[c]) delete st.q[c];
+const salvar = () => { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
+
+$('unidade').innerHTML += UNIDADES.map(u => `<option>${esc(u)}</option>`).join('');
+$('unidade').value = st.unidade;
+
+const stepper = (c, q) => `<div class="step" data-c="${c}">
+  <button type="button" class="menos" aria-label="Diminuir">−</button>
+  <input type="number" inputmode="numeric" min="0" step="1" value="${q||''}" placeholder="0" aria-label="Quantidade do item ${c}">
+  <button type="button" class="mais" aria-label="Aumentar">+</button></div>`;
+
+function lista() {
+  const termos = norm($('busca').value.trim()).split(/\s+/).filter(Boolean);
+  const vis = ITENS.filter(i => termos.every(t => i.n.includes(t)));
+  $('conta').textContent = termos.length ? `${vis.length} de ${ITENS.length} itens` : `${ITENS.length} itens`;
+  $('lista').innerHTML = vis.length ? vis.map(i => `<li class="${st.q[i.c] ? 'on' : ''}">
+    <span class="cod">${i.c}</span><span class="desc">${esc(i.d)}<span class="un">${esc(un(i))}</span></span>${stepper(i.c, st.q[i.c])}</li>`).join('')
+    : '<li class="vazio">Nenhum item encontrado.</li>';
+}
+
+function pedido() {
+  st.ordem = st.ordem.filter(c => st.q[c] > 0);
+  const n = st.ordem.length;
+  $('itens').innerHTML = n ? st.ordem.map(c => `<li>
+    <span class="desc"><span class="cod">${c}</span> ${esc(porCod[c].d)}<span class="un">${esc(un(porCod[c]))}</span></span>
+    <span class="acoes">${stepper(c, st.q[c])}</span>
+    <button type="button" class="rm" data-rm="${c}">Remover</button></li>`).join('')
+    : '<li class="vazio">Nenhum item ainda. Use os botões + na lista para adicionar.</li>';
+  $('bqt').textContent = n; $('btx').textContent = n === 1 ? 'item no pedido' : 'itens no pedido';
+  $('gerar').disabled = !n;
+  salvar();
+}
+
+function setQ(c, v) {
+  v = Math.max(0, Math.min(99999, Math.floor(Number(v) || 0)));
+  if ((st.q[c] || 0) !== v) delete st.uid;
+  if (v > 0) { if (!st.q[c]) st.ordem.push(c); st.q[c] = v; } else delete st.q[c];
+  document.querySelectorAll(`.step[data-c="${c}"] input`).forEach(inp => { if (inp !== document.activeElement) inp.value = v || ''; });
+  document.querySelectorAll(`#lista .step[data-c="${c}"]`).forEach(s => s.closest('li').classList.toggle('on', v > 0));
+  pedido();
+}
+
+function cliqueStep(e) {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.rm) return setQ(b.dataset.rm, 0);
+  const s = b.closest('.step'); if (!s) return;
+  const c = s.dataset.c, q = st.q[c] || 0;
+  setQ(c, b.classList.contains('mais') ? q + 1 : q - 1);
+  if ($('itens').contains(b)) { /* re-render já feito */ }
+}
+function digita(e) {
+  const inp = e.target; if (!inp.matches('.step input')) return;
+  setQ(inp.closest('.step').dataset.c, inp.value);
+}
+for (const el of [$('lista'), $('itens')]) {
+  el.addEventListener('click', cliqueStep);
+  el.addEventListener('change', digita);
+}
+$('lista').addEventListener('input', digita);
+$('busca').addEventListener('input', lista);
+$('unidade').addEventListener('change', e => { st.unidade = e.target.value; delete st.uid; $('msg').textContent = ''; salvar(); });
+$('ver').addEventListener('click', () => $('pedido').scrollIntoView());
+
+function hoje() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return {br: `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`, iso: `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+}
+
+function itensPedido() {
+  return st.ordem.map(c => ({c, d: porCod[c].d, u: porCod[c].u || '', q: st.q[c]}));
+}
+function montarPDF() {
+  const dt = hoje();
+  const doc = gerarPdfRequisicao(window.jspdf.jsPDF, {logo: LOGO, unidade: st.unidade, data: dt.br, itens: itensPedido()});
+  const nomeArq = 'requisicao_' + norm(st.unidade).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '_' + dt.iso + '.pdf';
+  return {blob: doc.output('blob'), nomeArq};
+}
+
+let ultimo = null;
+async function baixar(arq) {
+  // Dentro do Claude (artefato), usa a capacidade de downloads se existir
+  if (window.claude && window.claude.use) {
+    try {
+      const dl = await Promise.race([window.claude.use('downloads'), new Promise(r => setTimeout(() => r(null), 2500))]);
+      if (dl) { await dl.save({filename: arq.nomeArq, data: arq.blob}); return; }
+    } catch(e) {}
+  }
+  const url = URL.createObjectURL(arq.blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = arq.nomeArq; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// Envia o pedido ao almoxarifado. O mesmo código de envio (uid) é reaproveitado
+// enquanto o pedido não muda, para um segundo toque não criar requisição repetida.
+let envio = null;
+function novoUid() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); }
+async function enviar() {
+  const corpo = JSON.stringify(envio);
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: corpo, signal: ctl.signal});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.erro || 'erro no envio');
+    return true;
+  } finally { clearTimeout(t); }
+}
+function avisoEnvio(estado) {
+  const n = envio.itens.length, qt = `${n} ${n === 1 ? 'item' : 'itens'}`;
+  $('reenviar').hidden = estado !== 'falhou';
+  $('reenviar').disabled = false;
+  if (estado === 'enviando') { $('oktit').textContent = 'Enviando pedido…'; $('oktx').textContent = 'Aguarde um instante. O PDF também está sendo salvo no seu aparelho.'; }
+  if (estado === 'ok') { $('oktit').textContent = 'Pedido enviado'; $('oktx').textContent = `O almoxarifado recebeu o pedido da unidade ${envio.unidade} com ${qt}. O PDF também foi salvo no seu aparelho.`; }
+  if (estado === 'falhou') { $('oktit').textContent = 'Pedido não enviado'; $('oktx').textContent = 'Não foi possível enviar ao almoxarifado. Verifique a internet e toque em "Enviar de novo". O PDF foi salvo no seu aparelho.'; }
+  if (estado === 'semapi') { $('oktit').textContent = 'PDF gerado'; $('oktx').textContent = `O arquivo foi gerado com ${qt}. Imprima ou envie ao almoxarifado.`; }
+}
+async function tentarEnvio() {
+  avisoEnvio('enviando');
+  try { await enviar(); avisoEnvio('ok'); } catch(e) { avisoEnvio('falhou'); }
+}
+$('gerar').addEventListener('click', async () => {
+  $('msg').textContent = '';
+  if (!st.unidade) { $('msg').textContent = 'Selecione a unidade solicitante antes de finalizar.'; $('unidade').focus(); $('catalogo').scrollIntoView(); return; }
+  if (!st.ordem.length) { $('msg').textContent = 'Adicione pelo menos um item.'; return; }
+  try {
+    if (!st.uid) { st.uid = novoUid(); salvar(); }
+    envio = {uid: st.uid, data: hoje().br, unidade: st.unidade, itens: itensPedido()};
+    ultimo = montarPDF();
+    const temApi = /^https:/.test(API);
+    avisoEnvio(temApi ? 'enviando' : 'semapi');
+    $('ok').showModal();
+    const envioP = temApi ? tentarEnvio() : null;
+    await baixar(ultimo);
+    await envioP;
+  } catch(e) { $('msg').textContent = 'Não foi possível finalizar: ' + e.message; }
+});
+$('reenviar').addEventListener('click', () => { $('reenviar').disabled = true; tentarEnvio(); });
+$('baixar').addEventListener('click', () => ultimo && baixar(ultimo));
+$('fechar').addEventListener('click', () => $('ok').close());
+function novo() { st.q = {}; st.ordem = []; delete st.uid; $('busca').value = ''; lista(); pedido(); }
+$('novo').addEventListener('click', () => { $('ok').close(); novo(); });
+// Limpar tudo: apaga itens, unidade e busca. Pede um segundo toque para confirmar.
+let tLimpar;
+function voltaLimpar() { const b = $('limpar'); b.classList.remove('conf'); b.textContent = 'Limpar tudo'; }
+$('limpar').addEventListener('click', () => {
+  const b = $('limpar');
+  if (!b.classList.contains('conf') && (st.ordem.length || st.unidade)) {
+    b.classList.add('conf'); b.textContent = 'Toque de novo para apagar tudo';
+    clearTimeout(tLimpar); tLimpar = setTimeout(voltaLimpar, 4000);
+    return;
+  }
+  clearTimeout(tLimpar); voltaLimpar();
+  st.unidade = ''; $('unidade').value = ''; $('msg').textContent = '';
+  novo();
+  $('catalogo').scrollIntoView();
+});
+
+// Sem o endereço da planilha, o site só gera o PDF (como antes).
+if (!/^https:/.test(API)) {
+  $('gerar').textContent = 'Finalizar e gerar PDF';
+  document.querySelector('.nota').textContent = 'O PDF da requisição é salvo no seu aparelho. Imprima ou envie ao almoxarifado.';
+}
+lista(); pedido();
+}
+</script>
+</body>
+</html>
