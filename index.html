@@ -629,80 +629,81 @@ function hoje() {
 }
 
 function montarPDF() {
+  // Cada página usa só a metade de cima da folha A4 (148,5 mm).
+  // Cabeçalho, dados, assinaturas e rodapé se repetem em todas as páginas.
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({unit:'mm', format:'a4'});
-  const W = 210, M = 14, navy = [29,44,124];
+  const W = 210, H = 297, M = 12, navy = [29,44,124];
+  const TOPO_TAB = 33, FIM_TAB = 113, LINHA_ASS = 127, RODAPE = 140;
   const dt = hoje();
 
-  // Cabeçalho
-  doc.addImage(LOGO, 'JPEG', M, 10, 20, 25.3);
-  doc.setTextColor(...navy);
-  doc.setFont('helvetica','bold'); doc.setFontSize(15);
-  doc.text('REQUISIÇÃO DE MATERIAIS', M + 25, 18);
-  doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
-  doc.text('Fundação Rio das Ostras de Cultura', M + 25, 24);
-  doc.text('Almoxarifado: SEDE', M + 25, 29);
-
-  // Caixa do nº da requisição (em branco)
-  const bw = 52, bx = W - M - bw;
-  doc.setDrawColor(...navy); doc.setLineWidth(0.4);
-  doc.roundedRect(bx, 11, bw, 22, 2, 2);
-  doc.setFontSize(8); doc.setFont('helvetica','bold');
-  doc.text('Nº DA REQUISIÇÃO', bx + bw/2, 16, {align:'center'});
-  doc.setDrawColor(150); doc.setLineWidth(0.2);
-  doc.line(bx + 6, 28, bx + bw - 6, 28);
-
-  // Dados do pedido
-  let y = 42;
-  doc.setDrawColor(...navy); doc.setLineWidth(0.4); doc.line(M, y - 4, W - M, y - 4);
-  doc.setTextColor(20); doc.setFontSize(10);
-  const campo = (rot, val, x, yy) => {
-    doc.setFont('helvetica','bold'); doc.text(rot, x, yy); const w = doc.getTextWidth(rot);
-    doc.setFont('helvetica','normal'); doc.text(val, x + w + 2, yy);
-  };
-  campo('Data do pedido:', dt.br, M, y);
-  campo('Unidade solicitante:', st.unidade, M, y + 6.5);
-
-  // Tabela
   const corpo = st.ordem.map((c, i) => [String(i + 1), c, porCod[c].d, un(porCod[c]), String(st.q[c]), '']);
   doc.autoTable({
-    startY: y + 12.5,
-    margin: {left: M, right: M, bottom: 18},
+    startY: TOPO_TAB,
+    margin: {left: M, right: M, top: TOPO_TAB, bottom: H - FIM_TAB},
     head: [['Nº', 'Código', 'Descrição', 'Unidade', 'Qtd. pedida', 'Qtd. enviada']],
     body: corpo,
     theme: 'grid',
-    styles: {font:'helvetica', fontSize:9, cellPadding:2.2, lineColor:[170,176,196], lineWidth:0.2, textColor:20, valign:'middle'},
-    headStyles: {fillColor: navy, textColor: 255, fontStyle:'bold', halign:'center'},
+    showHead: 'everyPage',
+    rowPageBreak: 'avoid',
+    styles: {font:'helvetica', fontSize:7.5, cellPadding:1.3, lineColor:[170,176,196], lineWidth:0.2, textColor:20, valign:'middle'},
+    headStyles: {fillColor: navy, textColor: 255, fontStyle:'bold', halign:'center', fontSize:7.5},
     alternateRowStyles: {fillColor: [244,246,251]},
     columnStyles: {
-      0:{cellWidth:10, halign:'center'},
-      1:{cellWidth:18, halign:'center', fontStyle:'bold'},
+      0:{cellWidth:8, halign:'center'},
+      1:{cellWidth:15, halign:'center', fontStyle:'bold'},
       2:{cellWidth:'auto'},
-      3:{cellWidth:19, halign:'center'},
-      4:{cellWidth:21, halign:'center', fontStyle:'bold'},
-      5:{cellWidth:23, halign:'center', fillColor:[255,255,255]}
+      3:{cellWidth:16, halign:'center'},
+      4:{cellWidth:16, halign:'center', fontStyle:'bold'},
+      5:{cellWidth:18, halign:'center', fillColor:[255,255,255]}
     }
   });
 
-  // Assinaturas
-  let ys = doc.lastAutoTable.finalY + 14;
-  const H = 297;
-  if (ys + 40 > H - 18) { doc.addPage(); ys = 30; }
-  doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(20);
-  const colW = (W - 2*M - 16) / 2, ly = ys + 22;
-  doc.setDrawColor(60); doc.setLineWidth(0.3);
-  ['Assinatura de quem pediu', 'Assinatura de quem enviou'].forEach((rot, k) => {
-    const x = M + k * (colW + 16);
-    doc.line(x, ly, x + colW, ly);
-    doc.setFont('helvetica','bold'); doc.text(rot, x + colW/2, ly + 5, {align:'center'});
-  });
-
-  // Rodapé
   const tp = doc.getNumberOfPages();
   for (let p = 1; p <= tp; p++) {
-    doc.setPage(p); doc.setFontSize(8); doc.setTextColor(110);
-    doc.text(`Requisição de materiais · ${st.unidade} · ${dt.br}`, M, H - 9);
-    doc.text(`Página ${p} de ${tp}`, W - M, H - 9, {align:'right'});
+    doc.setPage(p);
+
+    // Cabeçalho
+    doc.addImage(LOGO, 'JPEG', M, 6, 13, 16.4);
+    doc.setTextColor(...navy);
+    doc.setFont('helvetica','bold'); doc.setFontSize(12.5);
+    doc.text('REQUISIÇÃO DE MATERIAIS', M + 17, 11.5);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+    doc.text('Fundação Rio das Ostras de Cultura', M + 17, 16);
+    doc.text('Almoxarifado: SEDE', M + 17, 20);
+
+    // Caixa do nº da requisição (em branco)
+    const bw = 46, bx = W - M - bw;
+    doc.setDrawColor(...navy); doc.setLineWidth(0.4);
+    doc.roundedRect(bx, 6, bw, 16, 2, 2);
+    doc.setFontSize(7); doc.setFont('helvetica','bold');
+    doc.text('Nº DA REQUISIÇÃO', bx + bw/2, 10, {align:'center'});
+    doc.setDrawColor(150); doc.setLineWidth(0.2);
+    doc.line(bx + 5, 18.5, bx + bw - 5, 18.5);
+
+    // Dados do pedido
+    doc.setDrawColor(...navy); doc.setLineWidth(0.4); doc.line(M, 24.5, W - M, 24.5);
+    doc.setTextColor(20); doc.setFontSize(8.5);
+    const campo = (rot, val, x) => {
+      doc.setFont('helvetica','bold'); doc.text(rot, x, 29.3); const w = doc.getTextWidth(rot);
+      doc.setFont('helvetica','normal'); doc.text(val, x + w + 1.5, 29.3);
+    };
+    campo('Data do pedido:', dt.br, M);
+    campo('Unidade solicitante:', st.unidade, M + 52);
+
+    // Assinaturas
+    const colW = (W - 2*M - 20) / 2;
+    doc.setDrawColor(60); doc.setLineWidth(0.3); doc.setFontSize(8.5); doc.setFont('helvetica','bold');
+    ['Assinatura do requisitante', 'Responsável pelo almoxarifado'].forEach((rot, k) => {
+      const x = M + k * (colW + 20);
+      doc.line(x, LINHA_ASS, x + colW, LINHA_ASS);
+      doc.text(rot, x + colW/2, LINHA_ASS + 4, {align:'center'});
+    });
+
+    // Rodapé
+    doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(110);
+    doc.text(`Requisição de materiais · ${st.unidade} · ${dt.br}`, M, RODAPE);
+    doc.text(`Página ${p} de ${tp}`, W - M, RODAPE, {align:'right'});
   }
   const nomeArq = 'requisicao_' + norm(st.unidade).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '_' + dt.iso + '.pdf';
   return {blob: doc.output('blob'), nomeArq};
