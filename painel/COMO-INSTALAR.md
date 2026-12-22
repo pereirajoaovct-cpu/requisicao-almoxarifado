@@ -36,7 +36,8 @@ Depois disso, o botão do site passa a se chamar **"Finalizar e enviar pedido"**
 
 ## 3. Instalar o Painel no computador
 
-1. Abra o arquivo **Instalar-Painel-do-Almoxarifado.exe**.
+1. Baixe o instalador por este link: https://github.com/pereirajoaovct-cpu/requisicao-almoxarifado/releases/latest/download/Instalar-Painel-do-Almoxarifado.exe
+   Depois abra o arquivo **Instalar-Painel-do-Almoxarifado.exe**, que fica na pasta Downloads.
 2. O Windows pode mostrar "O Windows protegeu o computador". Isso acontece porque o programa não tem assinatura digital paga. Clique em **Mais informações** e depois em **Executar assim mesmo**.
 3. Siga o instalador. No final, o Painel abre sozinho.
 4. Cole o endereço do passo 1.8 e clique em **Conectar**.
@@ -67,5 +68,6 @@ Pronto. A partir daí:
 
 - `apps-script/Code.gs`: o serviço que fica na planilha.
 - `app/`: o Painel (Electron). Para testar, rode `npm install` e depois `npm start`.
-- Para gerar o instalador, rode `npm run dist` no Windows ou `npm run dist-linux` no Linux (este não precisa do Wine).
+- O instalador é gerado sozinho pelo GitHub (Actions, "Instalador do Painel") sempre que o código em `app/` muda, e fica na página de Releases. Para gerar no seu computador, rode `npm run dist` no Windows ou `npm run dist-linux` no Linux (este não precisa do Wine).
+- Ao mudar o aplicativo, aumente a versão em `app/package.json` para ela sair como uma versão nova.
 - `app/src/pdf-requisicao.js` monta o PDF. O mesmo arquivo é usado pelo site, para os dois saírem iguais.
