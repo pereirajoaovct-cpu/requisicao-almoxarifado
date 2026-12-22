@@ -281,7 +281,7 @@ function avisoEnvio(estado) {
 }
 async function tentarEnvio() {
   avisoEnvio('enviando');
-  try { await enviar(); avisoEnvio('ok'); } catch(e) { avisoEnvio('falhou'); }
+  try { await enviar(); avisoEnvio('ok'); novo(); } catch(e) { avisoEnvio('falhou'); }  // enviado: o pedido na tela é limpo
 }
 $('gerar').addEventListener('click', async () => {
   $('msg').textContent = '';
