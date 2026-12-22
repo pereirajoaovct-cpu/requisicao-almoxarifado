@@ -57,6 +57,8 @@ li.on .cod{background:var(--navy);color:#fff}
 .btn{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;min-height:52px;border:0;border-radius:14px;background:var(--orange);color:#fff;font-weight:900;font-size:17px;cursor:pointer}
 .btn:disabled{background:#c9cdda;cursor:not-allowed}
 .btn.sec{background:var(--soft);color:var(--navy);margin-top:10px;font-size:16px}
+.btn.limpa{background:#fff;color:var(--orange);border:2px solid var(--orange);margin-top:10px;font-size:16px}
+.btn.limpa.conf{background:#b3261e;border-color:#b3261e;color:#fff}
 .msg{min-height:22px;color:var(--orange);font-weight:700;font-size:14px;margin:8px 0 0}
 .nota{color:var(--muted);font-size:13px;margin:10px 0 0}
 .barra{position:fixed;left:0;right:0;bottom:0;background:var(--navy);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 -4px 18px rgba(20,32,79,.25)}
@@ -106,8 +108,8 @@ dialog p{margin:0 0 16px;color:var(--muted)}
     <h2>Seu pedido</h2>
     <ul id="itens"></ul>
     <button class="btn" id="gerar">Finalizar e gerar PDF</button>
+    <button class="btn limpa" id="limpar">Limpar tudo</button>
     <p class="msg" id="msg" role="status"></p>
-    <button class="btn sec" id="limpar">Começar novo pedido</button>
     <p class="nota">O PDF sai com data, unidade solicitante, código, descrição, unidade de medida e quantidade pedida, uma coluna em branco para a quantidade enviada, espaço para o número da requisição e as duas assinaturas.</p>
   </section>
 </main>
@@ -739,7 +741,21 @@ $('baixar').addEventListener('click', () => ultimo && baixar(ultimo));
 $('fechar').addEventListener('click', () => $('ok').close());
 function novo() { st.q = {}; st.ordem = []; $('busca').value = ''; lista(); pedido(); }
 $('novo').addEventListener('click', () => { $('ok').close(); novo(); });
-$('limpar').addEventListener('click', () => { if (!st.ordem.length || $('limpar').dataset.conf) { delete $('limpar').dataset.conf; $('limpar').textContent = 'Começar novo pedido'; novo(); } else { $('limpar').dataset.conf = 1; $('limpar').textContent = 'Toque de novo para apagar os itens'; setTimeout(() => { delete $('limpar').dataset.conf; $('limpar').textContent = 'Começar novo pedido'; }, 4000); } });
+// Limpar tudo: apaga itens, unidade e busca. Pede um segundo toque para confirmar.
+let tLimpar;
+function voltaLimpar() { const b = $('limpar'); b.classList.remove('conf'); b.textContent = 'Limpar tudo'; }
+$('limpar').addEventListener('click', () => {
+  const b = $('limpar');
+  if (!b.classList.contains('conf') && (st.ordem.length || st.unidade)) {
+    b.classList.add('conf'); b.textContent = 'Toque de novo para apagar tudo';
+    clearTimeout(tLimpar); tLimpar = setTimeout(voltaLimpar, 4000);
+    return;
+  }
+  clearTimeout(tLimpar); voltaLimpar();
+  st.unidade = ''; $('unidade').value = ''; $('msg').textContent = '';
+  novo();
+  $('catalogo').scrollIntoView();
+});
 
 lista(); pedido();
 }
