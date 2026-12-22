@@ -1,7 +1,7 @@
 {
   "name": "painel-almoxarifado",
   "productName": "Painel do Almoxarifado",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Recebe as requisições de materiais das unidades, avisa quando chega uma nova, imprime e marca entregas.",
   "main": "main.js",
   "author": "Almoxarifado Sede",

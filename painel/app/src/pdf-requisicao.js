@@ -1,12 +1,14 @@
 // Monta o PDF da requisição. O mesmo arquivo é usado pelo site e pelo aplicativo.
-// Cada página usa só a metade de cima da folha A4 (148,5 mm); cabeçalho,
-// dados, assinaturas e rodapé se repetem em todas as páginas.
+// Cada página usa só a metade de cima da folha A4 (148,5 mm), com a mesma margem
+// de 15 mm em cima, à esquerda e à direita; cabeçalho, dados e assinaturas se
+// repetem em todas as páginas.
 // dados = { logo: dataURL JPEG, unidade, data: 'dd/mm/aaaa', itens: [{c, d, u, q}] }
 function gerarPdfRequisicao(jsPDF, dados) {
   const UNID = {UN:'Unidade', PC:'Peça', RM:'Resma', LT:'Litro', GL:'Galão', KG:'Quilo'};
   const doc = new jsPDF({unit:'mm', format:'a4'});
-  const W = 210, H = 297, M = 12, navy = [29,44,124];
-  const TOPO_TAB = 33, FIM_TAB = 113, LINHA_ASS = 127, RODAPE = 140;
+  const W = 210, H = 297, M = 15, navy = [29,44,124];
+  const T = M;  // margem de cima, igual às laterais
+  const TOPO_TAB = T + 27, FIM_TAB = 117, LINHA_ASS = 131;
 
   const corpo = dados.itens.map((i, n) => [String(n + 1), i.c, i.d, UNID[i.u] || i.u || '', String(i.q), '']);
   doc.autoTable({
@@ -35,29 +37,29 @@ function gerarPdfRequisicao(jsPDF, dados) {
     doc.setPage(p);
 
     // Cabeçalho
-    doc.addImage(dados.logo, 'JPEG', M, 6, 13, 16.4);
+    doc.addImage(dados.logo, 'JPEG', M, T, 13, 16.4);
     doc.setTextColor(...navy);
     doc.setFont('helvetica','bold'); doc.setFontSize(12.5);
-    doc.text('REQUISIÇÃO DE MATERIAIS', M + 17, 11.5);
+    doc.text('REQUISIÇÃO DE MATERIAIS', M + 17, T + 5.5);
     doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
-    doc.text('Fundação Rio das Ostras de Cultura', M + 17, 16);
-    doc.text('Almoxarifado: SEDE', M + 17, 20);
+    doc.text('Fundação Rio das Ostras de Cultura', M + 17, T + 10);
+    doc.text('Almoxarifado: SEDE', M + 17, T + 14);
 
     // Caixa do nº da requisição (em branco)
     const bw = 46, bx = W - M - bw;
     doc.setDrawColor(...navy); doc.setLineWidth(0.4);
-    doc.roundedRect(bx, 6, bw, 16, 2, 2);
+    doc.roundedRect(bx, T, bw, 16, 2, 2);
     doc.setFontSize(7); doc.setFont('helvetica','bold');
-    doc.text('Nº DA REQUISIÇÃO', bx + bw/2, 10, {align:'center'});
+    doc.text('Nº DA REQUISIÇÃO', bx + bw/2, T + 4, {align:'center'});
     doc.setDrawColor(150); doc.setLineWidth(0.2);
-    doc.line(bx + 5, 18.5, bx + bw - 5, 18.5);
+    doc.line(bx + 5, T + 12.5, bx + bw - 5, T + 12.5);
 
     // Dados do pedido
-    doc.setDrawColor(...navy); doc.setLineWidth(0.4); doc.line(M, 24.5, W - M, 24.5);
+    doc.setDrawColor(...navy); doc.setLineWidth(0.4); doc.line(M, T + 18.5, W - M, T + 18.5);
     doc.setTextColor(20); doc.setFontSize(8.5);
     const campo = (rot, val, x) => {
-      doc.setFont('helvetica','bold'); doc.text(rot, x, 29.3); const w = doc.getTextWidth(rot);
-      doc.setFont('helvetica','normal'); doc.text(val, x + w + 1.5, 29.3);
+      doc.setFont('helvetica','bold'); doc.text(rot, x, T + 23.3); const w = doc.getTextWidth(rot);
+      doc.setFont('helvetica','normal'); doc.text(val, x + w + 1.5, T + 23.3);
     };
     campo('Data do pedido:', dados.data, M);
     campo('Unidade solicitante:', dados.unidade, M + 52);
@@ -70,11 +72,6 @@ function gerarPdfRequisicao(jsPDF, dados) {
       doc.line(x, LINHA_ASS, x + colW, LINHA_ASS);
       doc.text(rot, x + colW/2, LINHA_ASS + 4, {align:'center'});
     });
-
-    // Rodapé
-    doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(110);
-    doc.text(`Requisição de materiais · ${dados.unidade} · ${dados.data}`, M, RODAPE);
-    doc.text(`Página ${p} de ${tp}`, W - M, RODAPE, {align:'right'});
   }
   return doc;
 }
