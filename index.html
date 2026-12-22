@@ -562,9 +562,12 @@ const un = i => UNID[i.u] || i.u || '';
 ITENS.forEach(i => i.n = norm(i.c + ' ' + i.d + ' ' + un(i)));
 
 let st = {unidade:'', nome:'', q:{}, ordem:[]};
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.q) st = Object.assign(st, s); } catch(e) {}
+// O rascunho fica só nesta aba (sessionStorage): some quando a aba é fechada,
+// para o próximo gestor no mesmo computador não ver o pedido de outro.
+try { localStorage.removeItem(KEY); } catch(e) {}
+try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s && s.q) st = Object.assign(st, s); } catch(e) {}
 st.ordem = (st.ordem || []).filter(c => porCod[c]); for (const c in st.q) if (!porCod[c]) delete st.q[c];
-const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
+const salvar = () => { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
 
 $('unidade').innerHTML += UNIDADES.map(u => `<option>${esc(u)}</option>`).join('');
 $('unidade').value = st.unidade;
