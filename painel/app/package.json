@@ -44,6 +44,11 @@
       "uninstallerIcon": "build/icon.ico",
       "runAfterFinish": true
     },
-    "publish": null
+    "publish": null,
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ],
+    "compression": "maximum"
   }
 }
