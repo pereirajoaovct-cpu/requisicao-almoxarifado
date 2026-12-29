@@ -45,6 +45,11 @@ li.on .cod{background:var(--navy);color:#fff}
 .step button.mais{background:var(--navy);color:#fff}
 .step input{width:56px;height:40px;text-align:center;border:1.5px solid var(--line);border-radius:10px;font-size:16px;font-weight:800;-moz-appearance:textfield}
 .step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.add{flex:none;display:flex;align-items:center;gap:8px}
+.adicionar{height:40px;min-width:112px;padding:0 14px;border:1.5px solid var(--orange);border-radius:12px;background:var(--orange);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.adicionar:disabled{background:#fff;color:var(--orange);opacity:.55;cursor:default}
+.adicionar.feito{background:#2e9e5b;border-color:#2e9e5b;color:#fff;opacity:1}
+.nop{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;color:#fff;background:var(--navy);border-radius:6px;padding:1px 7px;vertical-align:1px;white-space:nowrap}
 .vazio{color:var(--muted);padding:18px 4px}
 #itens{list-style:none;margin:0 0 14px;padding:0}
 #itens li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -53,7 +58,7 @@ li.on .cod{background:var(--navy);color:#fff}
 #itens .desc{grid-column:1/-1}
 #itens .acoes{grid-row:2;grid-column:2;display:flex;gap:6px;align-items:center}
 #itens .rm{grid-row:2;grid-column:1;justify-self:start}
-@media(max-width:600px){#lista li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:start}#lista .step{grid-column:1/-1;justify-self:end}}
+@media(max-width:600px){#lista li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:start}#lista .add{grid-column:1/-1;justify-self:end}}
 .rm{border:0;background:none;color:var(--orange);font-weight:800;font-size:14px;cursor:pointer;padding:8px 4px;min-height:40px}
 .btn{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;min-height:52px;border:0;border-radius:14px;background:var(--orange);color:#fff;font-weight:900;font-size:17px;cursor:pointer}
 .btn:disabled{background:#c9cdda;cursor:not-allowed}
@@ -642,18 +647,19 @@ const UNID = {UN:'Unidade', PC:'Peça', RM:'Resma', LT:'Litro', GL:'Galão', KG:
 const un = i => UNID[i.u] || i.u || '';
 ITENS.forEach(i => i.n = norm(i.c + ' ' + i.d + ' ' + un(i)));
 
-let st = {unidade:'', nome:'', q:{}, ordem:[]};
+let st = {unidade:'', nome:'', q:{}, ordem:[], sel:{}};  // sel: quantidade escolhida na lista, ainda não adicionada
 // O rascunho fica só nesta aba (sessionStorage): some quando a aba é fechada,
 // para o próximo gestor no mesmo computador não ver o pedido de outro.
 try { localStorage.removeItem(KEY); } catch(e) {}
 try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s && s.q) st = Object.assign(st, s); } catch(e) {}
 st.ordem = (st.ordem || []).filter(c => porCod[c]); for (const c in st.q) if (!porCod[c]) delete st.q[c];
+st.sel = st.sel || {}; for (const c in st.sel) if (!porCod[c] || !(st.sel[c] > 0)) delete st.sel[c];
 const salvar = () => { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
 
 $('unidade').innerHTML += UNIDADES.map(u => `<option>${esc(u)}</option>`).join('');
 $('unidade').value = st.unidade;
 
-const stepper = (c, q) => `<div class="step" data-c="${c}">
+const stepper = (c, q, sel) => `<div class="step" data-c="${c}"${sel ? ' data-m="sel"' : ''}>
   <button type="button" class="menos" aria-label="Diminuir">−</button>
   <input type="number" inputmode="numeric" min="0" step="1" value="${q||''}" placeholder="0" aria-label="Quantidade do item ${c}">
   <button type="button" class="mais" aria-label="Aumentar">+</button></div>`;
@@ -662,8 +668,9 @@ function lista() {
   const termos = norm($('busca').value.trim()).split(/\s+/).filter(Boolean);
   const vis = ITENS.filter(i => termos.every(t => i.n.includes(t)));
   $('conta').textContent = termos.length ? `${vis.length} de ${ITENS.length} itens` : `${ITENS.length} itens`;
-  $('lista').innerHTML = vis.length ? vis.map(i => `<li class="${st.q[i.c] ? 'on' : ''}">
-    <span class="cod">${i.c}</span><span class="desc">${esc(i.d)}<span class="un">${esc(un(i))}</span></span>${stepper(i.c, st.q[i.c])}</li>`).join('')
+  $('lista').innerHTML = vis.length ? vis.map(i => `<li class="${st.q[i.c] ? 'on' : ''}" data-c="${i.c}">
+    <span class="cod">${i.c}</span><span class="desc">${esc(i.d)}<span class="un">${esc(un(i))}</span><span class="nop"${st.q[i.c] ? '' : ' hidden'}>No pedido: ${st.q[i.c] || 0}</span></span>
+    <div class="add">${stepper(i.c, st.sel[i.c], true)}<button type="button" class="adicionar" data-add="${i.c}"${st.sel[i.c] ? '' : ' disabled'}>Adicionar</button></div></li>`).join('')
     : '<li class="vazio">Nenhum item encontrado.</li>';
 }
 
@@ -674,7 +681,7 @@ function pedido() {
     <span class="desc"><span class="cod">${c}</span> ${esc(porCod[c].d)}<span class="un">${esc(un(porCod[c]))}</span></span>
     <span class="acoes">${stepper(c, st.q[c])}</span>
     <button type="button" class="rm" data-rm="${c}">Remover</button></li>`).join('')
-    : '<li class="vazio">Nenhum item ainda. Use os botões + na lista para adicionar.</li>';
+    : '<li class="vazio">Nenhum item ainda. Escolha a quantidade na lista e toque em Adicionar.</li>';
   $('bqt').textContent = n; $('btx').textContent = n === 1 ? 'item no pedido' : 'itens no pedido';
   $('gerar').disabled = !n;
   salvar();
@@ -684,23 +691,52 @@ function setQ(c, v) {
   v = Math.max(0, Math.min(99999, Math.floor(Number(v) || 0)));
   if ((st.q[c] || 0) !== v) delete st.uid;
   if (v > 0) { if (!st.q[c]) st.ordem.push(c); st.q[c] = v; } else delete st.q[c];
-  document.querySelectorAll(`.step[data-c="${c}"] input`).forEach(inp => { if (inp !== document.activeElement) inp.value = v || ''; });
-  document.querySelectorAll(`#lista .step[data-c="${c}"]`).forEach(s => s.closest('li').classList.toggle('on', v > 0));
+  document.querySelectorAll(`#itens .step[data-c="${c}"] input`).forEach(inp => { if (inp !== document.activeElement) inp.value = v || ''; });
+  document.querySelectorAll(`#lista li[data-c="${c}"]`).forEach(li => {
+    li.classList.toggle('on', v > 0);
+    const t = li.querySelector('.nop'); t.hidden = !(v > 0); t.textContent = `No pedido: ${v}`;
+  });
   pedido();
+}
+
+// Quantidade escolhida na lista: só entra no pedido ao tocar em "Adicionar".
+function setSel(c, v, limparCampo) {
+  v = Math.max(0, Math.min(99999, Math.floor(Number(v) || 0)));
+  if (v > 0) st.sel[c] = v; else delete st.sel[c];
+  document.querySelectorAll(`#lista li[data-c="${c}"]`).forEach(li => {
+    const inp = li.querySelector('.step input'); if (limparCampo || inp !== document.activeElement) inp.value = v || '';
+    const b = li.querySelector('.adicionar'); b.disabled = !(v > 0); b.classList.remove('feito'); b.textContent = 'Adicionar';
+  });
+  if (v > 0) $('msg').textContent = '';
+  salvar();
+}
+function adicionar(c) {
+  const v = st.sel[c]; if (!(v > 0)) return;
+  setSel(c, 0, true);
+  setQ(c, (st.q[c] || 0) + v);
+  const b = document.querySelector(`#lista li[data-c="${c}"] .adicionar`);
+  if (b) { b.classList.add('feito'); b.textContent = 'Adicionado ✓'; setTimeout(() => { if (b.classList.contains('feito')) { b.classList.remove('feito'); b.textContent = 'Adicionar'; } }, 1500); }
 }
 
 function cliqueStep(e) {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.rm) return setQ(b.dataset.rm, 0);
+  if (b.dataset.add) return adicionar(b.dataset.add);
   const s = b.closest('.step'); if (!s) return;
-  const c = s.dataset.c, q = st.q[c] || 0;
-  setQ(c, b.classList.contains('mais') ? q + 1 : q - 1);
+  const c = s.dataset.c, d = b.classList.contains('mais') ? 1 : -1;
+  if (s.dataset.m === 'sel') setSel(c, (st.sel[c] || 0) + d);
+  else setQ(c, (st.q[c] || 0) + d);
   if ($('itens').contains(b)) { /* re-render já feito */ }
 }
 function digita(e) {
   const inp = e.target; if (!inp.matches('.step input')) return;
-  setQ(inp.closest('.step').dataset.c, inp.value);
+  const s = inp.closest('.step');
+  if (s.dataset.m === 'sel') setSel(s.dataset.c, inp.value); else setQ(s.dataset.c, inp.value);
 }
+// Enter no campo de quantidade da lista também adiciona.
+$('lista').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('.step[data-m="sel"] input')) { e.preventDefault(); setSel(e.target.closest('.step').dataset.c, e.target.value); adicionar(e.target.closest('.step').dataset.c); }
+});
 for (const el of [$('lista'), $('itens')]) {
   el.addEventListener('click', cliqueStep);
   el.addEventListener('change', digita);
@@ -771,6 +807,13 @@ $('gerar').addEventListener('click', async () => {
   $('msg').textContent = '';
   if (!st.unidade) { $('msg').textContent = 'Selecione a unidade solicitante antes de finalizar.'; $('unidade').focus(); $('catalogo').scrollIntoView(); return; }
   if (!st.ordem.length) { $('msg').textContent = 'Adicione pelo menos um item.'; return; }
+  const pend = Object.keys(st.sel).filter(c => st.sel[c] > 0);
+  if (pend.length) {
+    $('msg').textContent = pend.length === 1
+      ? `O item ${pend[0]} tem quantidade escolhida, mas não foi adicionado. Toque em "Adicionar" ou zere a quantidade.`
+      : `${pend.length} itens têm quantidade escolhida, mas não foram adicionados (${pend.join(', ')}). Toque em "Adicionar" ou zere a quantidade.`;
+    return;
+  }
   try {
     if (!st.uid) { st.uid = novoUid(); salvar(); }
     envio = {uid: st.uid, data: hoje().br, unidade: st.unidade, itens: itensPedido()};
@@ -785,14 +828,14 @@ $('gerar').addEventListener('click', async () => {
 });
 $('reenviar').addEventListener('click', () => { $('reenviar').disabled = true; tentarEnvio(); });
 $('fechar').addEventListener('click', () => $('ok').close());
-function novo() { st.q = {}; st.ordem = []; delete st.uid; $('busca').value = ''; lista(); pedido(); }
+function novo() { st.q = {}; st.ordem = []; st.sel = {}; delete st.uid; $('busca').value = ''; lista(); pedido(); }
 $('novo').addEventListener('click', () => { $('ok').close(); novo(); });
 // Limpar tudo: apaga itens, unidade e busca. Pede um segundo toque para confirmar.
 let tLimpar;
 function voltaLimpar() { const b = $('limpar'); b.classList.remove('conf'); b.textContent = 'Limpar tudo'; }
 $('limpar').addEventListener('click', () => {
   const b = $('limpar');
-  if (!b.classList.contains('conf') && (st.ordem.length || st.unidade)) {
+  if (!b.classList.contains('conf') && (st.ordem.length || st.unidade || Object.keys(st.sel).length)) {
     b.classList.add('conf'); b.textContent = 'Toque de novo para apagar tudo';
     clearTimeout(tLimpar); tLimpar = setTimeout(voltaLimpar, 4000);
     return;
